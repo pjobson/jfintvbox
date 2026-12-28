@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(jfintvbox VERSION 0.0.1 LANGUAGES CXX)
+project(jfintvbox VERSION 0.0.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,7 +32,7 @@ qt_add_executable(jfintvbox
     src/mpvitem.cpp src/mpvitem.h)
 
 set(QML_FILES
-    qml/Main.qml qml/Theme.qml qml/TvButton.qml qml/Card.qml qml/CardRow.qml
+    qml/Main.qml qml/Theme.qml qml/Sorting.qml qml/TvButton.qml qml/Card.qml qml/CardRow.qml
     qml/CardGrid.qml qml/LetterRail.qml qml/NavBar.qml qml/Keyboard.qml
     qml/ChoiceDialog.qml qml/StatusText.qml qml/LoginPage.qml qml/HomePage.qml
     qml/FolderPage.qml qml/VideosPage.qml qml/SearchPage.qml qml/SettingsPage.qml qml/PlayerPage.qml)
@@ -40,13 +40,13 @@ set(QML_ICONS
     qml/icons/play.svg qml/icons/pause.svg qml/icons/next.svg qml/icons/audio.svg
     qml/icons/subtitles.svg qml/icons/folder.svg qml/icons/film.svg qml/icons/check.svg
     qml/icons/restart.svg qml/icons/delete.svg)
-# Leave "qml/" out of the resource paths: next to a qmldir file, Theme is known
-# to be a singleton.
+# Leave "qml/" out of the resource paths: next to a qmldir file, Theme and
+# Sorting are known to be singletons.
 foreach(file IN LISTS QML_FILES QML_ICONS)
     string(REGEX REPLACE "^qml/" "" alias ${file})
     set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${alias})
 endforeach()
-set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Theme.qml qml/Sorting.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(jfintvbox
     URI JFinTVBox
     VERSION 1.0

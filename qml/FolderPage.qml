@@ -7,15 +7,33 @@ FocusScope {
     id: root
     property var folder: null // null: list the libraries
     property string path      // names of the folders above, for the heading
+    property var dialog
+    property string sortBy: settings.sortBy
+    property bool descending: settings.sortDescending
     signal openFolder(var item)
     signal play(var item)
     signal leaveUp()
 
     readonly property bool numbered: folder !== null && (folder.type === "Series" || folder.type === "Season")
-    readonly property bool lettered: folder !== null && !numbered && itemsModel.count > 0
+    readonly property bool sortable: folder !== null && !numbered
+    readonly property bool lettered: sortable && sortBy === "SortName" && itemsModel.count > 0
     readonly property var api: client
 
-    Keys.onUpPressed: leaveUp()
+    function load() {
+        if (folder) itemsModel.loadFolder(folder, sortBy, descending)
+        else itemsModel.loadLibraries()
+    }
+    function sort(by, desc) {
+        if (by === sortBy && desc === descending) return
+        sortBy = by
+        descending = desc
+        load()
+    }
+
+    Keys.onUpPressed: {
+        if (sortable && !sortBar.activeFocus) sortBar.forceActiveFocus()
+        else leaveUp()
+    }
     // Something inside the folder may have been watched meanwhile.
     StackView.onActivated: if (grid.currentCard && grid.currentCard.id) itemsModel.refreshItem(grid.currentCard.id)
     Keys.onReturnPressed: if (itemsModel.error) itemsModel.reload()
@@ -23,7 +41,7 @@ FocusScope {
     ItemsModel {
         id: itemsModel
         client: root.api
-        Component.onCompleted: root.folder ? loadFolder(root.folder) : loadLibraries()
+        Component.onCompleted: root.load()
         onLetterFound: row => { grid.moveTo(row, false); grid.forceActiveFocus() }
     }
     Connections {
@@ -37,12 +55,40 @@ FocusScope {
         anchors { left: parent.left; right: parent.right; leftMargin: Theme.margin; rightMargin: Theme.margin }
         height: 70 * Theme.u
         Text {
-            anchors { left: parent.left; right: position.left; rightMargin: 30 * Theme.u; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; right: sortBar.left; rightMargin: 30 * Theme.u; verticalCenter: parent.verticalCenter }
             text: root.path || qsTr("Media")
             textFormat: Text.PlainText
             elide: Text.ElideLeft
             font { pixelSize: Theme.heading; weight: Font.DemiBold }
             color: Theme.text
+        }
+        FocusScope {
+            id: sortBar
+            anchors { right: position.left; rightMargin: position.visible ? 30 * Theme.u : 0; verticalCenter: parent.verticalCenter }
+            visible: root.sortable
+            width: visible ? buttons.width : 0
+            height: buttons.height
+            Keys.onDownPressed: grid.forceActiveFocus()
+            Row {
+                id: buttons
+                spacing: 14 * Theme.u
+                TvButton {
+                    id: sortButton
+                    focus: true
+                    height: 56 * Theme.u
+                    text: qsTr("Sort: %1").arg(Sorting.name(root.sortBy))
+                    Keys.onRightPressed: orderButton.forceActiveFocus()
+                    onClicked: root.dialog.open(qsTr("Sort by"), Sorting.names, Sorting.keys.indexOf(root.sortBy),
+                                                i => root.sort(Sorting.keys[i], root.descending))
+                }
+                TvButton {
+                    id: orderButton
+                    height: 56 * Theme.u
+                    text: Sorting.order(root.descending)
+                    Keys.onLeftPressed: sortButton.forceActiveFocus()
+                    onClicked: root.sort(root.sortBy, !root.descending)
+                }
+            }
         }
         Text {
             id: position
@@ -67,6 +113,7 @@ FocusScope {
         id: rail
         anchors { right: parent.right; rightMargin: 24 * Theme.u; top: header.bottom; bottom: parent.bottom; bottomMargin: 20 * Theme.u }
         visible: root.lettered
+        descending: root.descending
         current: grid.currentCard && grid.currentCard.letter || "#"
         onPicked: letter => itemsModel.findLetter(letter)
         onLeave: grid.forceActiveFocus()

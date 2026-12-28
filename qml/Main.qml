@@ -101,8 +101,14 @@ Window {
                 if (page === "search") stack.currentItem.edit()
             }
             function openFolder(item) {
-                const above = stack.currentItem.path
-                stack.push(folderPage, { folder: item, path: above ? above + "  ›  " + item.name : item.name })
+                const from = stack.currentItem, above = from.path
+                const properties = { folder: item, path: above ? above + "  ›  " + item.name : item.name }
+                // A folder inside a folder starts with the same sorting.
+                if (from.sortBy) {
+                    properties.sortBy = from.sortBy
+                    properties.descending = from.descending
+                }
+                stack.push(folderPage, properties)
                 focusContent()
             }
 
@@ -133,7 +139,7 @@ Window {
                 pushEnter: null; pushExit: null; popEnter: null; popExit: null; replaceEnter: null; replaceExit: null
             }
             Component { id: homePage; HomePage { onOpenFolder: item => main.openFolder(item); onPlay: item => window.play(item); onLeaveUp: nav.forceActiveFocus() } }
-            Component { id: folderPage; FolderPage { onOpenFolder: item => main.openFolder(item); onPlay: item => window.play(item); onLeaveUp: nav.forceActiveFocus() } }
+            Component { id: folderPage; FolderPage { dialog: window.dialog_; onOpenFolder: item => main.openFolder(item); onPlay: item => window.play(item); onLeaveUp: nav.forceActiveFocus() } }
             Component { id: videosPage; VideosPage { onPlay: item => window.play(item); onLeaveUp: nav.forceActiveFocus() } }
             Component { id: searchPage; SearchPage { keyboard: keyboardOverlay; onOpenFolder: item => main.openFolder(item); onPlay: item => window.play(item); onLeaveUp: nav.forceActiveFocus() } }
             Component { id: settingsPage; SettingsPage { dialog: window.dialog_; onLeaveUp: nav.forceActiveFocus(); onQuit: window.askQuit() } }

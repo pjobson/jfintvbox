@@ -3,7 +3,11 @@ import QtQuick
 // The # A B C ... selector.
 Item {
     id: root
-    readonly property var letters: ["#"].concat(Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)))
+    property bool descending: false
+    readonly property var letters: {
+        const l = ["#"].concat(Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)))
+        return descending ? l.reverse() : l
+    }
     property string current: "#" // the letter of the selected card
     property int index: 0
     signal picked(string letter)

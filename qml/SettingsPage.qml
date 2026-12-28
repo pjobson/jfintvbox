@@ -20,6 +20,9 @@ FocusScope {
         { text: qsTr("Show subtitles"), value: onOff(settings.subtitlesEnabled), run: () => settings.subtitlesEnabled = !settings.subtitlesEnabled },
         { text: qsTr("Subtitle size"), value: settings.subtitleSize + "%", run: () =>
             dialog.open(qsTr("Subtitle size"), sizes.map(s => s + "%"), sizes.indexOf(settings.subtitleSize), i => settings.subtitleSize = sizes[i]) },
+        { text: qsTr("Default sort"), value: Sorting.name(settings.sortBy), run: () =>
+            dialog.open(qsTr("Default sort"), Sorting.names, Sorting.keys.indexOf(settings.sortBy), i => settings.sortBy = Sorting.keys[i]) },
+        { text: qsTr("Default sort order"), value: Sorting.order(settings.sortDescending), run: () => settings.sortDescending = !settings.sortDescending },
         { text: qsTr("Hardware decoding"), value: onOff(settings.hardwareDecoding), run: () => settings.hardwareDecoding = !settings.hardwareDecoding },
         { text: qsTr("Full screen"), value: onOff(settings.fullscreen), run: () => settings.fullscreen = !settings.fullscreen },
         { text: qsTr("Sign out"), value: qsTr("%1 on %2").arg(client.userName).arg(client.serverName || client.serverUrl), run: () =>

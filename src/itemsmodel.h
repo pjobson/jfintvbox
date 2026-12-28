@@ -34,7 +34,9 @@ public slots:
     void loadLibraries();
     void loadContinueWatching();
     void loadRecentlyAdded();
-    void loadFolder(const QVariantMap &folder);
+    // sortBy is one of Jellyfin's names. Seasons and episodes ignore the sorting:
+    // they are always in the order of their numbers.
+    void loadFolder(const QVariantMap &folder, const QString &sortBy = "SortName", bool descending = false);
     // Finds items by name in all libraries. An empty text clears the list.
     void search(const QString &text);
     // Fetches everything again, keeping current rows until the answer arrives.
@@ -42,7 +44,8 @@ public slots:
     // Makes sure the page holding this row is loaded or on its way.
     void ensure(int row);
     QVariantMap get(int row) const { return m_rows.value(row); }
-    // Emits letterFound with the first row at or after the letter.
+    // Emits letterFound with the first row at or after the letter, in a
+    // folder sorted by title. "#" stands for everything sorted before "A".
     void findLetter(const QString &letter);
     // Finds a picture inside a folder which has none of its own.
     void findThumbnail(int row);
@@ -57,6 +60,7 @@ signals:
     void letterFound(int row);
 
 private:
+    void clear();
     void start(const QString &path, const QueryItems &query, bool paged);
     void fetch(int page);
     void apply(int page, const QJsonDocument &doc);
@@ -69,6 +73,7 @@ private:
     QSet<int> m_loaded, m_pending;
     QSet<QString> m_thumbAsked;
     int m_generation = 0; // discards answers to superseded requests
+    bool m_descending = false;
     bool m_paged = false;
     bool m_ready = false;
     bool m_replace = false;

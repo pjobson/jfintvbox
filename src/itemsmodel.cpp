@@ -37,8 +37,12 @@ void ItemsModel::loadRecentlyAdded()
         {"sortBy", "DateCreated,SortName"}, {"sortOrder", "Descending,Ascending"}, {"limit", "50"}}, false);
 }
 
-void ItemsModel::loadFolder(const QVariantMap &folder)
+void ItemsModel::loadFolder(const QVariantMap &folder, const QString &sortBy, bool descending)
 {
+    // Rows in the old order must not mix with new ones.
+    m_ready = false;
+    m_descending = descending;
+    clear();
     const QString id = folder["id"].toString(), type = folder["type"].toString();
     if (type == "Series") {
         start(QStringLiteral("/Shows/%1/Seasons").arg(id), commonQuery() << QueryItems{{"isMissing", "false"}}, false);
@@ -46,14 +50,15 @@ void ItemsModel::loadFolder(const QVariantMap &folder)
         start(QStringLiteral("/Shows/%1/Episodes").arg(folder["seriesId"].toString()),
               commonQuery() << QueryItems{{"seasonId", id}, {"isMissing", "false"}}, true);
     } else {
-        start("/Items", commonQuery() << QueryItems{{"parentId", id}, {"sortBy", "SortName"},
+        start("/Items", commonQuery() << QueryItems{{"parentId", id},
+              {"sortBy", sortBy == "SortName" ? sortBy : sortBy + ",SortName"},
+              {"sortOrder", QString(descending ? "Descending" : "Ascending") + (sortBy == "SortName" ? "" : ",Ascending")},
               {"excludeItemTypes", kHiddenTypes}, {"isMissing", "false"}}, true);
     }
 }
 
-void ItemsModel::search(const QString &text)
+void ItemsModel::clear()
 {
-    // Results of the previous search must not pass for new ones.
     ++m_generation;
     m_pending.clear();
     m_path.clear();
@@ -65,6 +70,12 @@ void ItemsModel::search(const QString &text)
         emit countChanged();
     }
     emit loadingChanged();
+}
+
+void ItemsModel::search(const QString &text)
+{
+    // Results of the previous search must not pass for new ones.
+    clear();
     if (!text.isEmpty())
         start("/Items", commonQuery() << QueryItems{{"searchTerm", text}, {"recursive", "true"},
               {"includeItemTypes", "Series,BoxSet,Folder," + kVideoTypes}, {"isMissing", "false"},
@@ -157,16 +168,26 @@ void ItemsModel::apply(int page, const QJsonDocument &doc)
 
 void ItemsModel::findLetter(const QString &letter)
 {
-    if (letter == "#") {
+    if (letter == "#" && !m_descending) {
         emit letterFound(0);
         return;
     }
     // The number of items sorted before the letter is the letter's row.
+    // Descending, those sorted before the next letter come last instead.
     // (limit=0 means "no limit" to the server, hence 1.)
-    m_client->get(m_path, QueryItems(m_query) << QueryItems{{"nameLessThan", letter}, {"limit", "1"}}, this,
+    QString bound = letter;
+    if (m_descending)
+        // The server ignores case and sorts symbols before letters, so nothing
+        // but more letters can follow "z".
+        bound = letter == "#" ? QStringLiteral("A")
+            : letter == "Z" ? QStringLiteral("ZZZZZZZZ")
+                            : QString(QChar(letter.at(0).unicode() + 1));
+    m_client->get(m_path, QueryItems(m_query) << QueryItems{{"nameLessThan", bound}, {"limit", "1"}}, this,
                   [this, gen = m_generation](const QJsonDocument &doc, const QString &err) {
-        if (gen == m_generation && err.isEmpty() && !m_rows.isEmpty())
-            emit letterFound(qMin<int>(doc["TotalRecordCount"].toInt(), m_rows.size() - 1));
+        if (gen != m_generation || !err.isEmpty() || m_rows.isEmpty())
+            return;
+        const int before = doc["TotalRecordCount"].toInt(), rows = int(m_rows.size());
+        emit letterFound(qBound(0, m_descending ? rows - before : before, rows - 1));
     });
 }
 

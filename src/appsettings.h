@@ -14,6 +14,9 @@ class AppSettings : public QObject {
     // Percentage of the default subtitle size.
     Q_PROPERTY(int subtitleSize READ subtitleSize WRITE setSubtitleSize NOTIFY changed)
     Q_PROPERTY(bool fullscreen READ fullscreen WRITE setFullscreen NOTIFY changed)
+    // How folders are sorted at first; sortBy is one of Jellyfin's names.
+    Q_PROPERTY(QString sortBy READ sortBy WRITE setSortBy NOTIFY changed)
+    Q_PROPERTY(bool sortDescending READ sortDescending WRITE setSortDescending NOTIFY changed)
 public:
     explicit AppSettings(const QString &path = {}, QObject *parent = nullptr);
 
@@ -23,12 +26,16 @@ public:
     bool subtitlesEnabled() const { return get("playback/subtitlesEnabled", true).toBool(); }
     int subtitleSize() const { return get("playback/subtitleSize", 100).toInt(); }
     bool fullscreen() const { return get("window/fullscreen", true).toBool(); }
+    QString sortBy() const { return get("browsing/sortBy", "SortName").toString(); }
+    bool sortDescending() const { return get("browsing/sortDescending", false).toBool(); }
     void setMaxBitrate(int v) { set("playback/maxBitrate", v); }
     void setHardwareDecoding(bool v) { set("playback/hardwareDecoding", v); }
     void setAutoplayNext(bool v) { set("playback/autoplayNext", v); }
     void setSubtitlesEnabled(bool v) { set("playback/subtitlesEnabled", v); }
     void setSubtitleSize(int v) { set("playback/subtitleSize", v); }
     void setFullscreen(bool v) { set("window/fullscreen", v); }
+    void setSortBy(const QString &v) { set("browsing/sortBy", v); }
+    void setSortDescending(bool v) { set("browsing/sortDescending", v); }
 
     QString deviceId();
     QString value(const char *key) const { return get(key, QString()).toString(); }

@@ -165,6 +165,47 @@ private slots:
         QCOMPARE(found[0][0].toInt(), 77);
     }
 
+    void sorting()
+    {
+        FakeServer server;
+        AppSettings settings(signedIn(server));
+        QCOMPARE(settings.sortBy(), "SortName");
+        QVERIFY(!settings.sortDescending());
+        JellyfinClient client(&settings);
+        ItemsModel model;
+        model.setProperty("client", QVariant::fromValue(&client));
+        const QVariantMap folder{{"id", "f"}, {"type", "CollectionFolder"}};
+        model.loadFolder(folder);
+        QTRY_VERIFY(model.ready());
+        model.ensure(60);
+        QTRY_VERIFY(!model.get(60).isEmpty());
+
+        // Every row is fetched again in the new order.
+        model.loadFolder(folder, "PlayCount", true);
+        QCOMPARE(model.count(), 0);
+        QVERIFY(!model.ready());
+        QTRY_VERIFY(model.ready());
+        QCOMPARE(model.count(), 120);
+        QVERIFY(model.get(60).isEmpty());
+        const QUrlQuery sent(server.requests.last().section('?', 1));
+        QCOMPARE(sent.queryItemValue("sortBy", QUrl::FullyDecoded), "PlayCount,SortName");
+        QCOMPARE(sent.queryItemValue("sortOrder", QUrl::FullyDecoded), "Descending,Ascending");
+
+        model.loadFolder(folder, "SortName", true);
+        QTRY_VERIFY(model.ready());
+        QSignalSpy found(&model, &ItemsModel::letterFound);
+        model.findLetter("M");
+        QTRY_COMPARE(found.size(), 1);
+        QCOMPARE(server.count("nameLessThan=N"), 1);
+        QCOMPARE(found[0][0].toInt(), 120 - 77);
+        model.findLetter("#");
+        QTRY_COMPARE(found.size(), 2);
+        QCOMPARE(server.count("nameLessThan=A"), 1);
+        model.findLetter("Z");
+        QTRY_COMPARE(found.size(), 3);
+        QCOMPARE(server.count("nameLessThan=ZZZZZZZZ"), 1);
+    }
+
     void searching()
     {
         FakeServer server;

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=JFin TV Box
+GenericName=Video Player
+Comment=Watch your Jellyfin videos from the couch
+Exec=jfintvbox
+Icon=io.github.pjobson.jfintvbox
+Terminal=false
+Categories=AudioVideo;Video;Player;TV;
+Keywords=jellyfin;video;movies;tv;remote;
+StartupWMClass=io.github.pjobson.jfintvbox

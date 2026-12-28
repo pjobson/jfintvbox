@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.pjobson.jfintvbox</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>JFin TV Box</name>
+  <summary>Watch your Jellyfin videos from the couch</summary>
+  <developer id="io.github.pjobson">
+    <name>pjobson</name>
+  </developer>
+  <description>
+    <p>JFin TV Box is a full-screen video player for Jellyfin media servers. It is made for a television and a simple remote: arrow keys, OK and Back are all it needs, and an air mouse works too.</p>
+    <ul>
+      <li>Sign in with Quick Connect or with a username and password</li>
+      <li>Browse folders with artwork and jump to a letter</li>
+      <li>Search all your libraries by name</li>
+      <li>Continue watching where you left off</li>
+      <li>See what was added recently</li>
+      <li>Hardware-accelerated playback of nearly any format</li>
+    </ul>
+    <p>You need access to a Jellyfin server. This is an unofficial application, not affiliated with the Jellyfin project.</p>
+  </description>
+  <launchable type="desktop-id">io.github.pjobson.jfintvbox.desktop</launchable>
+  <url type="homepage">https://github.com/pjobson/jfintvbox</url>
+  <url type="bugtracker">https://github.com/pjobson/jfintvbox/issues</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+  </categories>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>tv-remote</control>
+  </supports>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-27"/>
+  </releases>
+</component>

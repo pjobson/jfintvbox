@@ -101,14 +101,8 @@ Window {
                 if (page === "search") stack.currentItem.edit()
             }
             function openFolder(item) {
-                const from = stack.currentItem, above = from.path
-                const properties = { folder: item, path: above ? above + "  ›  " + item.name : item.name }
-                // A folder inside a folder starts with the same sorting.
-                if (from.sortBy) {
-                    properties.sortBy = from.sortBy
-                    properties.descending = from.descending
-                }
-                stack.push(folderPage, properties)
+                const above = stack.currentItem.path
+                stack.push(folderPage, { folder: item, path: above ? above + "  ›  " + item.name : item.name })
                 focusContent()
             }
 

@@ -122,6 +122,25 @@ private slots:
         QVERIFY(!(QFile::permissions(path) & (QFile::ReadGroup | QFile::ReadOther)));
     }
 
+    void folderSorting()
+    {
+        const QString path = m_dir.filePath("sorting.ini");
+        const QVariantMap added{{"sortBy", "DateCreated"}, {"descending", true}};
+        const QVariantMap title{{"sortBy", "SortName"}, {"descending", false}};
+        {
+            AppSettings s(path);
+            QCOMPARE(s.folderSort("a"), title);
+            s.setFolderSort("a", "DateCreated", true);
+            s.setFolderSort("b", "SortName", false);
+            QCOMPARE(s.folderSort("c"), title);
+        }
+        AppSettings s(path); // as after a restart
+        s.setSortBy("PlayCount");
+        QCOMPARE(s.folderSort("a"), added);
+        QCOMPARE(s.folderSort("b"), title); // chosen, though it was the default
+        QCOMPARE(s.folderSort("c")["sortBy"], "PlayCount");
+    }
+
     // External subtitles come first in Jellyfin's numbering.
     void streamIndexes()
     {

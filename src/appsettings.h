@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QSettings>
+#include <QVariantMap>
 
 // Persistent settings. The file also holds the access token, so it is kept
 // readable by the owner only.
@@ -14,7 +15,8 @@ class AppSettings : public QObject {
     // Percentage of the default subtitle size.
     Q_PROPERTY(int subtitleSize READ subtitleSize WRITE setSubtitleSize NOTIFY changed)
     Q_PROPERTY(bool fullscreen READ fullscreen WRITE setFullscreen NOTIFY changed)
-    // How folders are sorted at first; sortBy is one of Jellyfin's names.
+    // How folders are sorted until the user sorts them; sortBy is one of
+    // Jellyfin's names.
     Q_PROPERTY(QString sortBy READ sortBy WRITE setSortBy NOTIFY changed)
     Q_PROPERTY(bool sortDescending READ sortDescending WRITE setSortDescending NOTIFY changed)
 public:
@@ -36,6 +38,10 @@ public:
     void setFullscreen(bool v) { set("window/fullscreen", v); }
     void setSortBy(const QString &v) { set("browsing/sortBy", v); }
     void setSortDescending(bool v) { set("browsing/sortDescending", v); }
+
+    // The sorting the user chose for one folder, or else the default.
+    Q_INVOKABLE QVariantMap folderSort(const QString &id) const;
+    Q_INVOKABLE void setFolderSort(const QString &id, const QString &sortBy, bool descending);
 
     QString deviceId();
     QString value(const char *key) const { return get(key, QString()).toString(); }

@@ -34,6 +34,22 @@ void AppSettings::set(const char *key, const QVariant &v)
     emit changed();
 }
 
+static QByteArray sortKey(const QString &id) { return "sorting/" + id.toLatin1(); }
+
+QVariantMap AppSettings::folderSort(const QString &id) const
+{
+    // Saved as, for example, "DateCreated Descending".
+    const QStringList saved = id.isEmpty() ? QStringList() : value(sortKey(id)).split(' ');
+    if (saved.size() != 2)
+        return {{"sortBy", sortBy()}, {"descending", sortDescending()}};
+    return {{"sortBy", saved[0]}, {"descending", saved[1] == "Descending"}};
+}
+
+void AppSettings::setFolderSort(const QString &id, const QString &sortBy, bool descending)
+{
+    set(sortKey(id), sortBy + (descending ? " Descending" : " Ascending"));
+}
+
 QString AppSettings::deviceId()
 {
     QString id = value("device/id");

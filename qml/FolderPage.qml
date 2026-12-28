@@ -8,8 +8,9 @@ FocusScope {
     property var folder: null // null: list the libraries
     property string path      // names of the folders above, for the heading
     property var dialog
-    property string sortBy: settings.sortBy
-    property bool descending: settings.sortDescending
+    readonly property var savedSort: settings.folderSort(folder ? folder.id : "")
+    property string sortBy: savedSort.sortBy
+    property bool descending: savedSort.descending
     signal openFolder(var item)
     signal play(var item)
     signal leaveUp()
@@ -27,6 +28,7 @@ FocusScope {
         if (by === sortBy && desc === descending) return
         sortBy = by
         descending = desc
+        settings.setFolderSort(folder.id, by, desc)
         load()
     }
 

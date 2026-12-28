@@ -40,8 +40,9 @@ password is never stored.
 - **Media**: your libraries. A folder's contents load 50 at a time as you
   scroll. Press Right at the edge of the grid for the `# A B C …` selector
   (when sorted by title). Press Up from the top row to sort by title, date
-  added, date viewed or plays, ascending or descending. Folders inside keep the
-  choice; the defaults are in Settings. Seasons and episodes stay in order.
+  added, date viewed or plays, ascending or descending. Each folder remembers
+  its own choice; the defaults for the others are in Settings. Seasons and
+  episodes stay in order.
 - **Continue Watching**: the last 20 videos you haven't finished.
 - **Recently Added**: the 50 newest videos.
 - **Search**: finds videos, series and folders by name, in all libraries.

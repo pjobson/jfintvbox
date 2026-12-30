@@ -1,13 +1,16 @@
 # JFin TV Box
 
-> **Note:** This project is entirely generated using
-> [Claude](https://claude.com/claude-code), as an experiment.
-
 A full-screen video player for [Jellyfin](https://jellyfin.org), made for a TV
 and a remote with six buttons. An air mouse's pointer works everywhere too.
 
 Written in C++ and Qt Quick, with [libmpv](https://mpv.io) for playback.
 Tested with Jellyfin 10.10.7 and 12.4.
+
+## Notes
+
+This project is entirely generated using [Claude](https://claude.com/claude-code), as an experiment.  I wanted to see how few prompts I could use to make a basic player which could be controlled by a very simple pointing device.  Check the [PROMPTS.md](PROMPTS.md) file for more information.
+
+I have disabled Issues, I'm not taking any, I do not have the time.  Anyone can do a Pull request and I will probably accept it.
 
 ## Controls
 

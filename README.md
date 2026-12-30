@@ -1,5 +1,8 @@
 # JFin TV Box
 
+> **Note:** This project is entirely generated using
+> [Claude](https://claude.com/claude-code), as an experiment.
+
 A full-screen video player for [Jellyfin](https://jellyfin.org), made for a TV
 and a remote with six buttons. An air mouse's pointer works everywhere too.
 
